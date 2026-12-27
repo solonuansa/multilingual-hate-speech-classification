@@ -4,26 +4,26 @@ __pycache__/
 .ipynb_checkpoints/
 .venv/
 .venv-modal/
-Analisis/.modal-local/
+experiments/.modal-local/
 venv/
 
 # Local model weights and training checkpoints
-Analisis/results/**/_checkpoints/
-Analisis/results/**/checkpoints/
-Analisis/results/**/checkpoint-*/
-Analisis/results/**/best_model/
-Analisis/results/**/best_adapter/
-Analisis/results/**/*.safetensors
+experiments/results/**/_checkpoints/
+experiments/results/**/checkpoints/
+experiments/results/**/checkpoint-*/
+experiments/results/**/best_model/
+experiments/results/**/best_adapter/
+experiments/results/**/*.safetensors
 
 # Large per-language archives containing model weights
-# Historical small archives in Analisis/archive/results remain tracked.
-Analisis/results/*/*/*.zip
-Analisis/results/**/*.zip
+experiments/results/*/*/*.zip
+experiments/results/**/*.zip
 
-# Archived experiments: exclude regenerated model payloads and checkpoints
-Analisis/archive/**/_checkpoints/
-Analisis/archive/**/checkpoints/
-Analisis/archive/**/checkpoint-*/
-Analisis/archive/**/best_model/
-Analisis/archive/**/best_adapter/
-Analisis/archive/**/*.safetensors
+# Local experiment archive
+/experiments/archive/
+
+# LaTeX build output
+/paper/build/
+
+# Local editor settings
+/.vscode/

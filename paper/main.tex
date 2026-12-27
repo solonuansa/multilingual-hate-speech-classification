@@ -1,0 +1,508 @@
+\documentclass[11pt]{article}
+\usepackage[strings]{underscore}
+
+% Change "review" to "final" to generate the final (sometimes called camera-ready) version.
+% Change to "preprint" to generate a non-anonymous version 0with page numbers.
+\usepackage[final]{acl}
+
+\renewcommand{\abstractname}{Abstrak}
+\renewcommand{\figurename}{Gambar}
+\renewcommand{\tablename}{Tabel}
+
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+
+% Standard package includes
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage{amsmath}
+
+% For proper rendering and hyphenation of words containing Latin characters (including in bib files)
+\usepackage[T1]{fontenc}
+% For Vietnamese characters
+% \usepackage[T5]{fontenc}
+% See https://www.latex-project.org/help/documentation/encguide.pdf for other character sets
+
+% This assumes your files are encoded as UTF8
+\usepackage[utf8]{inputenc}
+
+
+% This is not strictly necessary, and may be commented out,
+% but it will improve the layout of the manuscript,
+% and will typically save some space.
+\usepackage{microtype}
+
+% This is also not strictly necessary, and may be commented out.
+% However, it will improve the aesthetics of text in
+% the typewriter font.
+\usepackage{inconsolata}
+\usepackage{placeins}
+\usepackage{booktabs}
+
+%Including images in your LaTeX document requires adding
+%additional package(s)
+\usepackage{graphicx}
+\usepackage{float}
+
+% If the title and author information does not fit in the area allocated, uncomment the following
+%
+%\setlength\titlebox{<dim>}
+%
+% and set <dim> to something 5cm or larger.
+
+\title{Action+1 at SemEval-2027 Task 8:\textit{ Fine-Tuning} Qwen3.5-9B dengan \textit{Prompt} \textit{Multi-language} untuk Klasifikasi \textit{Hate Speech}}
+
+% Author information can be set in various styles:
+% For several authors from the same institution:
+% \author{Author 1 \and ... \and Author n \\
+%         Address line \\ ... \\ Address line}
+% if the names do not fit well on one line use
+%         Author 1 \\ {\bf Author 2} \\ ... \\ {\bf Author n} \\
+% For authors from different institutions:
+% \author{Author 1 \\ Address line \\  ... \\ Address line
+%         \And  ... \And
+%         Author n \\ Address line \\ ... \\ Address line}
+% To start a separate ``row'' of authors use \AND, as in
+% \author{Author 1 \\ Address line \\  ... \\ Address line
+%         \AND
+%         Author 2 \\ Address line \\ ... \\ Address line \And
+%         Author 3 \\ Address line \\ ... \\ Address line}
+
+% Tambahkan ini di preamble jika belum ada
+\usepackage{authblk}
+
+\author{
+  \textbf{Aqila Khansa Hartanto\textsuperscript{1}},
+  \textbf{Rifki Martleo Alfiansyah\textsuperscript{1}},
+\\
+  \textbf{Solo Bening Nuansa Nanditya\textsuperscript{1}},
+  \textbf{Wildan Abid Al Hanif\textsuperscript{1}}
+\\
+  \small{
+    \texttt{aqilakhansahartanto@student.uns.ac.id},
+    \texttt{rifkimartleoa@student.uns.ac.id}
+  }
+\\
+  \small{
+    \texttt{solobeningnuansan@student.uns.ac.id},
+    \texttt{wildanabid19@student.uns.ac.id}
+  }
+\\
+  {\textsuperscript{1}Universitas Sebelas Maret}
+}
+
+
+%\author{
+%  \textbf{First Author\textsuperscript{1}},
+%  \textbf{Second Author\textsuperscript{1,2}},
+%  \textbf{Third T. Author\textsuperscript{1}},
+%  \textbf{Fourth Author\textsuperscript{1}},
+%\\
+%  \textbf{Fifth Author\textsuperscript{1,2}},
+%  \textbf{Sixth Author\textsuperscript{1}},
+%  \textbf{Seventh Author\textsuperscript{1}},
+%  \textbf{Eighth Author \textsuperscript{1,2,3,4}},
+%\\
+%  \textbf{Ninth Author\textsuperscript{1}},
+%  \textbf{Tenth Author\textsuperscript{1}},
+%  \textbf{Eleventh E. Author\textsuperscript{1,2,3,4,5}},
+%  \textbf{Twelfth Author\textsuperscript{1}},
+%\\
+%  \textbf{Thirteenth Author\textsuperscript{3}},
+%  \textbf{Fourteenth F. Author\textsuperscript{2,4}},
+%  \textbf{Fifteenth Author\textsuperscript{1}},
+%  \textbf{Sixteenth Author\textsuperscript{1}},
+%\\
+%  \textbf{Seventeenth S. Author\textsuperscript{4,5}},
+%  \textbf{Eighteenth Author\textsuperscript{3,4}},
+%  \textbf{Nineteenth N. Author\textsuperscript{2,5}},
+%  \textbf{Twentieth Author\textsuperscript{1}}
+%\\
+%\\
+%  \textsuperscript{1}Affiliation 1,
+%  \textsuperscript{2}Affiliation 2,
+%  \textsuperscript{3}Affiliation 3,
+%  \textsuperscript{4}Affiliation 4,
+%  \textsuperscript{5}Affiliation 5
+%\\
+%  \small{
+%    \textbf{Correspondence:} \href{mailto:email@domain}{email@domain}
+%  }
+%}
+
+
+\begin{document}
+\maketitle
+\begin{abstract}
+% Evidence: Q001,Q002,Q004,Q005,B002.
+Klasifikasi \textit{hate speech} \textit{multi-language} memerlukan pemahaman konteks untuk mengenali pesan yang disampaikan secara tersirat maupun langsung. Penelitian ini menyelesaikan Subtask B StereoQueerEval, yaitu klasifikasi komentar YouTube ke dalam tiga kelas: \texttt{no}, \texttt{yes\_implicit}, dan \texttt{yes\_explicit}. Penyelesaian dilakukan melalui \textit{fine-tuning} Qwen3.5-9B dengan LoRA pada sembilan kombinasi bahasa komentar dan \textit{prompt}. Kinerjanya dibandingkan dengan XLM-RoBERTa Base menggunakan \textit{macro-F1} pada pembagian internal data Inggris, Italia, dan Belanda yang sama. Hasil menunjukkan bahwa seluruh pilihan \textit{prompt} Qwen melampaui pembanding, dengan skor tertinggi 0,719146 pada data Inggris, 0,7036 pada data Italia, dan 0,641522 pada data Belanda. \textit{Prompt} berbahasa sama dengan komentar belum konsisten menghasilkan skor tertinggi, dan kelas \texttt{yes\_implicit} tetap paling sulit dikenali.
+
+\end{abstract}
+
+\section{Pendahuluan}
+\label{sec:pendahuluan}
+
+Deteksi \textit{hate speech} tidak hanya berkaitan dengan pengenalan kata-kata kasar, tetapi juga ungkapan tersirat yang membutuhkan pemahaman konteks (\citet{elsherief-etal-2021-latent}). Tantangan ini semkain kompleks dalam konteks multi-language karena perbedaan ungkapan dan istilah lokal dapat mempengaruhi interpretasi model. \citet{chan-etal-2024-hate} menunjukkan bahwa penerjmahan tidak selalu mempertahankan nuansa ujaran kebencian terhadap komunitas LGBTQIA+.
+
+% Evidence: L111.
+Penelitian \citet{chan-etal-2024-hate} menggunakan prompt bahasa Inggris, termasuk data non-Inggris, dan menyarankan eksplorasi penggunaan bahasa prompt yang sesuai dengan bahasa data. Hal ini menjadi dasar penelitian untuk mengevaluasi pengaruh bahasa prompt terhadap kinerja klasifikasi hate speech tanpa menerjemahkan komentar dari bahasa aslinya.
+
+% Evidence: Q001,Q002,Q004,Q006,B002.
+Penelitian ini bertujuan membandingkan kinerja Qwen dan XLM-RoBERTa dalam klasifikasi \textit{hate speech}, serta mengevaluasi pengaruh bahasa \textit{prompt} terhadap kinerja Qwen. Evaluasi Qwen dilakukan melalui sembilan kombinasi bahasa komentar dan bahasa \textit{prompt}, dengan tiga versi \textit{prompt} yang memiliki makna instruksi sama. Komentar tetap dipertahankan dalam bahasa aslinya. Hasil evaluasi digunakan untuk menilai apakah kesesuaian bahasa antara \textit{prompt} dan komentar menghasilkan nilai \textit{macro-F1} yang lebih tinggi, sekaligus mengidentifikasi kelas yang paling sulit diklasifikasikan.
+
+
+\section{Deskripsi \textit{Task}}
+\subsection{SemEval-2027 Task 8: StereoQueerEval}
+\label{subsec:task-description}
+
+SemEval-2027 Task 8: StereoQueerEval merupakan \textit{task}
+identifikasi stereotip dan \textit{hate speech} yang
+menargetkan komunitas LGBTQIA+. Data berupa komentar
+YouTube yang disertai judul dan deskripsi video
+sebagai konteks. \textit{Task} ini terdiri dari tiga
+\textit{subtask}, yaitu deteksi stereotip, klasifikasi
+\textit{hate speech}, dan identifikasi target dan
+identitas LGBTQIA+.
+\footnote{\url{https://stereoqueereval.github.io/stereoqueereval/}}
+
+Penelitian ini berfokus pada
+\textit{Subtask B: Hate Speech Classification}, yaitu
+mengklasifikasikan komentar ke dalam tiga kelas:
+\texttt{no} untuk komentar tanpa \textit{hate speech}
+(termasuk yang mendukung komunitas LGBTQIA+),
+\texttt{yes\_implicit} untuk \textit{hate speech} tersirat
+yang perlu dipahami melalui konteks, dan
+\texttt{yes\_explicit} untuk \textit{hate speech} langsung
+terhadap individu atau kelompok LGBTQIA+. Data yang
+digunakan berbahasa Inggris, Italia, dan Belanda dengan
+kategori yang sama, sehingga hasil dapat dianalisis
+per bahasa dan per kelas.
+
+
+\subsection{Penelitian Terkait}
+\label{subsec:related}
+
+Penelitian klasifikasi \textit{hate speech} masih menghadapi tantangan dalam mengenali kebencian implisit yang disampaikan melalui stereotip, bahasa terselubung, dan ekspresi tidak langsung \citep{elsherief-etal-2021-latent}. \citet{chan-etal-2024-hate} menggunakan GPT-3.5-turbo untuk klasifikasi dua kelas pada teks asli dan terjemahan bahasa Inggris, tetapi penerjemahan tidak selalu meningkatkan hasil. Penelitian ini mempertahankan bahasa asli komentar dan menggunakan tiga kelas dengan \textit{macro-F1}, sehingga skornya tidak dibandingkan langsung dengan penelitian tersebut.
+
+\citet{nguyen-etal-2025-leveraging} mengevaluasi lima LLM tanpa pelatihan tambahan dan menemukan kesalahan klasifikasi
+pada ujaran yang menyerang komunitas LGBTQIA+. \citet{behzad-etal-2024-ask} menemukan perbedaan hasil antarbahasa \textit{prompt} memengaruhi hasil penilaian tata bahasa.
+Temuan ini mendasari pengujian \textit{prompt} berbahasa
+Inggris, Italia, dan Belanda, meskipun tugas yang diteliti berbeda.
+
+\section{Metodologi}
+\subsection{XLM-RoBERTa Base}
+XLM-RoBERTa (XLM-R) merupakan model \textit{Transformer} \textit{multi-language} berarsitektur \textit{encoder} yang dilatih dengan \textit{Masked Language Modeling} pada lebih dari 2 TB data CommonCrawl dari 100 bahasa, sehingga mampu membangun representasi berbagai bahasa tanpa penerjemahan \citep{conneau-etal-2020-unsupervised}. Varian Base (XLM-R Base) memiliki 12 lapisan \textit{Transformer}, 12 \textit{attention heads}, dan representasi tersembunyi berdimensi 768.
+\footnote{\url{https://huggingface.co/FacebookAI/xlm-roberta-base}}
+
+Setiap token \textit{input} diubah menjadi representasi kontekstual oleh \textit{encoder}, kemudian representasi token klasifikasi digunakan sebagai representasi seluruh sekuens dan diteruskan ke lapisan \textit{softmax} untuk menentukan kelas \textit{output} \citep{ranasinghe-zampieri-2020-multilingual}.
+
+\subsection{Qwen3.5-9B}
+\label{subsec:qwen}
+
+Qwen3.5-9B adalah model \textit{multi-language} dengan sekitar sembilan miliar parameter yang mendukung \textit{input} teks dan visual.
+Model ini menghasilkan teks secara bertahap dengan memprediksi token berikutnya berdasarkan konteks. Dalam klasifikasi, \textit{Prompt} memberikan konteks dan menjelaskan bentuk \textit{output} yang diharapkan, sehingga model dapat digunakan untuk berbagai tugas bahasa melalui format percakapan.
+
+Model ini memiliki 32 lapisan dengan dimensi representasi sebesar 4.096. Bagian bahasanya menggabungkan \textit{Gated DeltaNet} dan \textit{Gated Attention}, dengan setiap kelompok terdiri atas tiga lapisan \textit{Gated DeltaNet} yang diikuti oleh satu lapisan \textit{Gated Attention}. Setiap lapisan dilengkapi dengan \textit{dense feed-forward network} (FFN), dan susunan ini diulang delapan kali hingga membentuk 32 lapisan. \footnote{\url{https://huggingface.co/Qwen/Qwen3.5-9B}}
+
+Teks diubah menjadi token dan direpresentasikan melalui lapisan \textit{embedding}, lalu diproses oleh susunan lapisan \textit{Gated DeltaNet} dan \textit{Gated Attention}. Hasilnya melewati normalisasi akhir dan \textit{language modeling head} (LM head) untuk menghasilkan token jawaban.
+
+\subsection{Metrik Evaluasi}
+\label{subsec:metrik-evaluasi}
+
+Kinerja model dievaluasi menggunakan \textit{macro}-F1 sebagai
+metrik utama. Metrik ini memberikan bobot yang sama kepada
+kelas \texttt{no}, \texttt{yes\_implicit}, dan
+\texttt{yes\_explicit}, sehingga digunakan mengevaluasi
+kinerja ketika distribusi antarkelas berbeda.
+\textit{Macro}-F1 dihitung sebagai rata-rata F1 ketiga kelas. F1 merupakan rata-rata harmonik \textit{precision} dan \textit{recall}.
+\textit{Precision} menyatakan proporsi prediksi suatu kelas yang
+benar, sedangkan \textit{recall} menyatakan proporsi contoh aktual
+kelas tersebut yang berhasil dikenali. Perhitungannya
+dirumuskan pada Persamaan~\eqref{eq:f1-class} - ~\eqref{eq:macro-f1}.
+
+\begin{equation}
+F1_c = \frac{2P_cR_c}{P_c+R_c},
+\label{eq:f1-class}
+\end{equation}
+
+\begin{equation}
+\text{Macro-F1} = \frac{1}{3}\sum_{c=1}^{3}F1_c.
+\label{eq:macro-f1}
+\end{equation}
+
+dengan $P_c$ dan $R_c$ masing-masing merupakan precision
+dan recall kelas $c$. \textit{Macro-F1} pada data validasi digunakan
+untuk memilih \textit{checkpoint} terbaik, sedangkan kinerja akhir
+dilaporkan pada data \textit{test} untuk setiap bahasa dan
+konfigurasi eksperimen. F1 per kelas juga   disajikan untuk
+mengidentifikasi kategori yang masih sulit dikenali.
+
+\subsection{Alur Analisis}
+
+\subsubsection{Prapemrosesan dan Pembagian Data}
+% Evidence: Q001,Q005,Q007,B002,L118.
+Prapemrosesan menggunakan normalisasi Unicode NFKC untuk menyeragamkan representasi karakter yang setara agar kesamaan teks diperiksa secara konsisten \citep{unicode-consortium-2026-normalization}. Kapitalisasi, emoji, dan tanda baca dipertahankan, serta komentar tidak diterjemahkan.
+
+% Evidence: Q005,Q007.
+Pembagian dilakukan per bahasa dengan stratifikasi label dan pengelompokan konteks video, dengan proporsi 70\% data \textit{train}, 10\% data \textit{validation}, dan 20\% data \textit{test}. Komentar dengan pasangan judul-deskripsi yang identik atau merupakann duplikat setelah normalisasi dikelompokkan ke dalam subset yang sama agar tidak tersebar di antara data \textit{train}, \textit{validation} dan \textit{test}, sehingga mencegah data \textit{leakage}. Komentar kemudian ditokenisasi dan dipotong sesuai batas \textit{input} masing-masing model. Pada Qwen, alokasi token untuk \textit{prompt} dan \textit{output} tetap disediakan.
+
+\subsubsection{Pelatihan dan Prediksi}
+% Evidence: B002.
+XLM-R memprediksi tiga kelas melalui lapisan
+klasifikasi yang menerima representasi teks.
+Seluruh parameter dilatih menggunakan data
+\textit{train}, dengan bobot kelas berdasarkan
+frekuensi label agar kelas minoritas memperoleh
+bobot lebih besar dalam perhitungan \textit{loss}.
+
+% Evidence: Q001,Q004,L104.
+Qwen dilatih menggunakan \textit{supervised
+fine-tuning} (SFT) dengan LoRA pada pasangan
+\textit{input} dan label keluaran. LoRA membekukan
+bobot utama model dan memperbarui parameter
+tambahan berukuran kecil.
+\textit{Loss} hanya dihitung pada token keluaran,
+tanpa menyertakan token \textit{prompt} dan komentar.
+
+% Evidence: Q001,Q004,Q006.
+\textit{Prompt} memuat definisi ketiga kelas dan
+menegaskan bahwa penyebutan identitas LGBTQIA+
+saja tidak cukup untuk dikategorikan sebagai
+\textit{hate speech}. Format masukan dan keluaran
+Qwen dirangkum dalam Tabel~\ref{tab:qwen-format}.
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}p{0.28\columnwidth}p{0.66\columnwidth}@{}}
+\toprule
+Komponen & Pengaturan \\
+\midrule
+Bahasa \textit{prompt}
+& Inggris, Italia, dan Belanda \\
+
+Bahasa komentar
+& Bahasa asli komentar \\
+
+\textit{Input Output}
+& Nama penanda bahasa dan komentar
+  selalu ditulis dalam bahasa Inggris \\
+
+Contoh berlabel
+& Tidak disertakan dalam \textit{prompt} \\
+
+Kode keluaran
+& 0: \texttt{no};
+  1: \texttt{yes\_explicit};
+  2: \texttt{yes\_implicit} \\
+\bottomrule
+\end{tabular}
+\caption{Format masukan dan keluaran Qwen.}
+\label{tab:qwen-format}
+\end{table}
+
+% Evidence: Q001,Q004.
+Saat prediksi, Qwen menghitung jumlah
+log-probabilitas token untuk setiap kandidat
+keluaran, termasuk penanda akhir. Kandidat dengan
+skor tertinggi dipilih sebagai label prediksi,
+sehingga hasil selalu berupa salah satu dari
+tiga kelas.
+
+% Evidence: Q001,Q004,B002.
+Kedua model dievaluasi pada data \textit{validation}
+setelah setiap \textit{epoch}. Model dengan
+\textit{macro-F1} validasi tertinggi dipilih untuk
+prediksi pada data \textit{test}. Label acuan
+\textit{test} hanya digunakan untuk menghitung
+metrik evaluasi.
+
+\subsubsection{Evaluasi Model}
+% Evidence: Q001,Q003,Q004,Q005,B002.
+Evaluasi dilakukan setelah model dipilih berdasarkan hasil \textit{validation}. Label prediksi dibandingkan dengan label yang benar pada \textit{test} yang sama untuk kedua pendekatan. Hasil disajikan sebagai \textit{macro-F1} untuk setiap pasangan bahasa data dan \textit{prompt}. F1 setiap kelas juga dilaporkan. Pengujian ini merupakan evaluasi internal karena komentar pada \textit{test} berasal dari pembagian data berlabel penyelenggara, bukan dari \textit{test} resmi \textit{shared task}.
+
+
+
+
+\section{Rancangan Eksperimen}
+
+% Evidence: Q005,Q007,L110.
+\textit{Dataset} terdiri atas 7.627 komentar berlabel dari penyelenggara StereoQueerEval. Pengujian menggunakan pembagian internal data tersebut, sehingga hasil belum merupakan evaluasi resmi \textit{shared task}. Judul dan deskripsi hanya digunakan untuk pengelompokan konteks saat pembagian.
+
+% Evidence: Q001,Q002,Q004,Q006,B002.
+XLM-R dilatih satu kali per bahasa. Qwen dilatih pada sembilan pasangan bahasa komentar dan bahasa \textit{prompt}, masing-masing dimulai dari model dasar yang sama dengan parameter LoRA baru. Bahasa \textit{prompt} digunakan secara konsisten pada data \textit{train}, \textit{validation}, dan \textit{test}. Pelatihan dilakukan menggunakan Python dan PyTorch dengan GPU melalui platform Modal.
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lcc}
+\toprule
+Pengaturan & XLM-R & Qwen \\
+\midrule
+\textit{Fine-tuning} & Seluruh parameter & SFT LoRA \\
+\textit{Seed} & 42 & 42 \\
+\textit{Epoch} maksimum & 10 & 5 \\
+\textit{Learning rate} & $10^{-5}$ & $10^{-4}$ \\
+\textit{Weight decay} & 0,01 & 0,01 \\
+\textit{Batch size} & 32 & 16 \\
+\textit{Input} maksimum & 384 token & 1.024 token \\
+\textit{Scheduler} & \textit{Linear} & \textit{Cosine} \\
+\textit{Warmup} & -- & 5\% \\
+\textit{Early stopping} & 3 & 2 \\
+LoRA $r/\alpha$ & -- & 16/32 \\
+LoRA \textit{dropout} & -- & 0,05 \\
+\bottomrule
+\end{tabular}
+\caption{Konfigurasi \textit{fine-tuning} kedua model. \textit{Early stopping} menyatakan jumlah evaluasi tanpa perbaikan.}
+\label{tab:configuration}
+\end{table}
+\FloatBarrier
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/eda-label-distribution.pdf}
+\caption{Distribusi kelas sebelum pembagian.}
+\label{fig:eda-labels}
+\end{figure*}
+
+% Evidence: Q001,Q004,Q008,B002,L109.
+Tabel~\ref{tab:configuration} merangkum konfigurasi kedua model. Keduanya menggunakan AdamW \citep{loshchilov-hutter-2019-decoupled}. Batas \textit{input} Qwen memperhitungkan \textit{prompt}, komentar, dan \textit{output}. Pelatihan berhenti ketika skor \textit{validation} tidak membaik sesuai ketentuan \textit{early stopping}.
+
+
+
+\section{Hasil dan Pembahasan}
+
+\subsection{Karakteristik Data}
+
+Data terdiri atas 2.989 komentar Inggris, 2.400 Italia, dan 2.238 Belanda. Gambar~\ref{fig:eda-labels} menunjukkan bahwa kelas \texttt{no} berjumlah paling banyak dan \texttt{yes\_implicit} paling sedikit pada setiap bahasa. Ketidakseimbangan tersebut mendukung penggunaan \textit{macro-F1} agar setiap kelas mendapat bobot evaluasi yang sama.
+
+% Evidence: Q007.
+Proporsi \texttt{no} mendekati separuh data, sedangkan \texttt{yes\_implicit} berada pada kisaran 21,76\%--25,83\%. Distribusi label perlu diperhatikan saat membaca F1 per kelas, tetapi belum menjelaskan penyebab perbedaan kinerja antarbahasa.
+Pada XLM-R, bobot kelas untuk pelatihan dihitung hanya dari \textit{train} masing-masing bahasa.
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrr}
+\toprule
+Bahasa & Kelas & \textit{Train} & \textit{Validation} & \textit{Test} \\
+\midrule
+EN & \texttt{no} & 983 & 147 & 277 \\
+EN & \texttt{yes\_implicit} & 546 & 70 & 156 \\
+EN & \texttt{yes\_explicit} & 582 & 75 & 153 \\
+EN & Total & 2.111 & 292 & 586 \\
+\midrule
+IT & \texttt{no} & 822 & 105 & 233 \\
+IT & \texttt{yes\_implicit} & 401 & 56 & 124 \\
+IT & \texttt{yes\_explicit} & 476 & 59 & 124 \\
+IT & Total & 1.699 & 220 & 481 \\
+\midrule
+NL & \texttt{no} & 784 & 109 & 234 \\
+NL & \texttt{yes\_implicit} & 335 & 55 & 97 \\
+NL & \texttt{yes\_explicit} & 437 & 62 & 125 \\
+NL & Total & 1.556 & 226 & 456 \\
+\bottomrule
+\end{tabular}
+\caption{Jumlah komentar setiap kelas pada \textit{train}, \textit{validation}, dan \textit{test} setelah pembagian.}
+\label{tab:split}
+\end{table}
+\FloatBarrier
+
+\subsection{Prapemrosesan dan Pembagian Data}
+
+Tidak ditemukan nilai kosong pada kolom yang dianalisis. Seluruh ID unik dan label sesuai dengan tiga kelas. Terdapat satu komentar duplikat pada data Italia dengan label yang sama. Seluruh komentar tetap digunakan tanpa perubahan isi.
+
+Pembagian mempertahankan kelompok komentar pada bagian yang sama, sehingga proporsinya mendekati 70:10:20 (Tabel~\ref{tab:split}). Tidak ditemukan tumpang tindih ID, komentar ternormalisasi, atau pasangan judul--deskripsi nonkosong antarbagian.
+
+
+
+\subsection{Evaluasi dan Perbandingan Model}
+
+Evaluasi membandingkan XLM-R yang dilatih per bahasa dengan Qwen setelah SFT pada sembilan pasangan bahasa data dan \textit{prompt}. Semua pilihan \textit{prompt} Qwen menghasilkan \textit{macro-F1} lebih tinggi pada \textit{test} yang sama (Tabel~\ref{tab:main}).
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrr}
+\toprule
+ & & \multicolumn{3}{c}{Qwen3.5-9B} \\
+\cmidrule(lr){3-5}
+Data & XLM-R & \textit{Prompt} EN & \textit{Prompt} IT & \textit{Prompt} NL \\
+\midrule
+EN & 0,529052 & \textbf{0,719146} & 0,715757 & 0,688340 \\
+IT & 0,574515 & \textbf{0,7036}   & 0,694249 & 0,701449 \\
+NL & 0,507678 & 0,629927          & 0,630810 & \textbf{0,641522} \\
+\bottomrule
+\end{tabular}
+\caption{\textit{Macro-F1} pada \textit{test}. Kolom EN, IT, dan NL pada Qwen menunjukkan bahasa \textit{prompt}.}
+\label{tab:main}
+\end{table}
+\FloatBarrier
+
+Konfigurasi terbaik Qwen melampaui XLM-R dengan
+selisih \textit{macro-F1} sebesar 0,1901 untuk bahasa Inggris, 0,1291 untuk Italia, dan 0,1338 untuk Belanda.
+Keunggulan ini ditemukan pada ketiga bahasa,
+meskipun besar selisihnya berbeda. Perbandingan
+tersebut mencerminkan kinerja konfigurasi model
+secara keseluruhan, karena kedua model memiliki
+ukuran, \textit{tokenizer}, batas panjang masukan,
+dan metode pelatihan yang berbeda. Oleh karena itu,
+peningkatan skor belum dapat dikaitkan dengan
+satu komponen tertentu.
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{lllrrr}
+\toprule
+Data & Model & \textit{Prompt} & \texttt{no} & \texttt{yes\_implicit} & \texttt{yes\_explicit} \\
+\midrule
+\input{tables/class-f1}
+\end{tabular}
+\caption{\textit{F1-score} setiap kelas pada pengujian internal.}
+\label{tab:classes}
+\end{table*}
+
+Pengaruh bahasa \textit{prompt} berbeda pada setiap
+bahasa komentar. \textit{Prompt} Inggris memperoleh
+skor tertinggi untuk komentar Inggris dan Italia,
+sedangkan \textit{prompt} Belanda memberikan hasil
+terbaik untuk komentar Belanda. Rentang skor
+antar-\textit{prompt} mencapai 0,0308 untuk komentar
+Inggris, 0,0094 untuk Italia, dan 0,0116 untuk Belanda.
+Hasil ini menunjukkan bahwa kesesuaian bahasa
+\textit{prompt} dan komentar tidak selalu menghasilkan
+skor tertinggi. Selain itu, skor Qwen pada data Belanda
+lebih rendah daripada data Inggris dan Italia untuk
+seluruh pilihan \textit{prompt}, tetapi hasil ini
+belum cukup untuk menjelaskan penyebab perbedaan
+kinerja antarbahasa.
+
+
+
+
+
+\subsection{Analisis Berdasarkan Kelas}
+
+Tabel~\ref{tab:classes} menyajikan F1 setiap kelas untuk XLM-R dan seluruh kombinasi bahasa data dengan \textit{prompt} Qwen. Kelas \texttt{no} memperoleh F1 tertinggi dan kelas \texttt{yes\_implicit} terendah pada setiap konfigurasi kedua model. Seluruh pilihan \textit{prompt} Qwen juga menghasilkan F1 yang lebih tinggi daripada XLM-R untuk ketiga kelas pada bahasa data yang sama.
+
+
+
+\textit{Prompt} dengan \textit{macro-F1} tertinggi belum tentu terbaik pada setiap kelas. Pada data Inggris dan Italia, \textit{prompt} Inggris tertinggi untuk \texttt{no} dan \texttt{yes\_implicit}, sedangkan \textit{prompt} Italia tertinggi untuk \texttt{yes\_explicit}. Pada data Belanda, \textit{prompt} Belanda tertinggi untuk \texttt{no} dan \texttt{yes\_explicit}, sedangkan \textit{prompt} Inggris tertinggi untuk \texttt{yes\_implicit}.
+
+Kelas \texttt{yes\_implicit} tetap menjadi yang paling sulit. F1 Qwen pada kelas ini berada pada rentang 0,5397--0,6172 untuk data Inggris, 0,5815--0,6127 untuk data Italia, dan 0,4806--0,5094 untuk data Belanda, sedangkan XLM-R hanya memperoleh 0,4085, 0,4747, dan 0,3304. Nilai F1 belum menunjukkan ke kelas mana kesalahan diarahkan, sehingga pola kekeliruan perlu diperiksa langsung pada contoh prediksi.
+
+\section{Kesimpulan}
+Penelitian Subtask B StereoQueerEval menggunakan SFT LoRA pada Qwen3.5-9B menghasilkan skor lebih tinggi daripada XLM-R pada pengujian internal. Skor tertinggi adalah 0,719146 pada data Inggris, 0,7036 pada data Italia, dan 0,641522 pada data Belanda. Kesamaan bahasa \textit{prompt} dan komentar belum konsisten memberikan hasil tertinggi. Pengembangan berikutnya perlu memperkuat klasifikasi \texttt{yes\_implicit} dan memilih pengaturan melalui \textit{validation}.
+
+\section*{Keterbatasan}
+
+Penelitian ini hanya menggunakan satu \textit{seed} dan satu kali pelatihan untuk setiap kombinasi Qwen, sehingga kestabilan hasil belum dapat dipastikan. Hasil pelatihan juga dapat dipengaruhi oleh perbedaan \textit{prompt}, perangkat lunak, dan GPU yang digunakan. Selain itu, Qwen3.5-9B membutuhkan sumber daya komputasi yang besar, sehingga pengujian berulang dengan beberapa \textit{seed} belum dilakukan. \textit{Prompt} yang digunakan juga masih terbatas pada satu versi untuk setiap bahasa tanpa contoh komentar berlabel.
+
+
+\bibliography{references}
+
+\end{document}
